@@ -1178,7 +1178,7 @@ const NY = (() => {
   const giftBox = () => {
     const t = Math.max(0, TRIP - Date.now()), msg = LANG === 'ar' ? 'أهلاً Here We Go، عايز أحجز رحلة دهب يوم 27/12 وعرض هدية بابا نويل 🎁' : 'Hi Here We Go, I want to book the Dahab trip on 27/12 with the Santa gift offer 🎁';
     const m = document.createElement('div'); m.className = 'ny-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'nyT');
-    m.innerHTML = `<div class="ny-box" dir="rtl"><button type="button" class="ny-x" aria-label="إغلاق">×</button><div class="t"><div class="s">Santa's Gift</div><h2 id="nyT">هدية بابا نويل لرحلة دهب ٢٧/١٢</h2></div><ul><li><i>٥%</i><span>كوبون خصم ٥٪ على أي رحلة طول سنة ٢٠٢٧</span></li><li><i>🎉</i><span>حفلة رأس السنة في دهب هدية من الشركة</span></li><li><i>🎁</i><span>هدايا وجوايز للمسافرين</span></li></ul><div class="ny-cd"><div><b>${Math.floor(t / 864e5)}</b><span>يوم</span></div><div><b>${Math.floor(t % 864e5 / 36e5)}</b><span>ساعة</span></div><div><b>${Math.floor(t % 36e5 / 6e4)}</b><span>دقيقة</span></div></div><div class="ny-cdl">فاضل على سفر رحلة ٢٧/١٢</div><a class="ny-wa" href="${waLink(msg)}" target="_blank" rel="noopener">احجز مكانك على واتساب</a></div>`;
+    m.innerHTML = `<div class="ny-box" dir="rtl"><button type="button" class="ny-x" aria-label="إغلاق">×</button><div class="t"><div class="s">Santa's Gift</div><h2 id="nyT">هدية بابا نويل لرحلة دهب ٢٧/١٢</h2></div><ul><li><i>٥%</i><span>كوبون خصم ٥٪ على أي رحلة طول سنة ٢٠٢٧</span></li><li><i>🎉</i><span>حفلة رأس السنة في دهب هدية من الشركة</span></li><li><i>🎁</i><span>هدايا وجوايز للمسافرين</span></li></ul><div class="ny-cd"><div><b>${Math.floor(t / 864e5)}</b><span>يوم</span></div><div><b>${Math.floor(t % 864e5 / 36e5)}</b><span>ساعة</span></div><div><b>${Math.floor(t % 36e5 / 6e4)}</b><span>دقيقة</span></div></div><div class="ny-cdl">فاضل على سفر رحلة ٢٧/١٢</div><a class="ny-wa" href="${waLink(msg)}" target="_blank" rel="noopener">احجز مكانك عبر واتساب</a></div>`;
     m.addEventListener('click', e => { if (e.target === m || e.target.closest('.ny-x')) close(); });
     document.body.appendChild(m); m.querySelector('.ny-x').focus();
   };
@@ -1188,7 +1188,7 @@ const NY = (() => {
     if (!hero || !card || hero.querySelector('.ny-gift')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'ny-gift'; b.setAttribute('aria-label', 'افتح هدية بابا نويل'); b.innerHTML = GIFT;
     const tip = document.createElement('span'); tip.className = 'ny-tip'; tip.textContent = '🎁 دوس على الهدية'; tip.hidden = true;
-    const place = () => { const h = hero.getBoundingClientRect(), r = card.getBoundingClientRect(); b.style.left = (r.left - h.left + r.width / 2 - 29) + 'px'; b.style.top = (r.top - h.top - 30) + 'px'; tip.style.left = (r.left - h.left + r.width / 2) + 'px'; tip.style.top = (r.top - h.top - 58) + 'px'; };
+    const place = () => { const h = hero.getBoundingClientRect(), r = card.getBoundingClientRect(); b.style.left = (r.left - h.left + r.width / 2 - 29) + 'px'; b.style.top = (r.top - h.top - 30) + 'px'; tip.style.left = (r.left - h.left + r.width / 2) + 'px'; tip.style.top = (r.top - h.top + 34) + 'px'; };
     place(); addEventListener('resize', place);
     b.addEventListener('click', () => { tip.hidden = true; giftBox(); });
     hero.append(b, tip);

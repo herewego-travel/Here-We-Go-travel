@@ -340,6 +340,22 @@ footer .live.on i{background:var(--wa)}
 #lb img{max-height:86vh;border-radius:10px}
 #lb button{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));inset-inline-end:16px;background:#fff;border:0;border-radius:99px;width:40px;height:40px;font-size:1.3rem;cursor:pointer;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.ny-greet{display:flex;align-items:baseline;justify-content:center;gap:.4em;margin:2px 0 0;direction:ltr}
+.ny-greet span{font:400 clamp(1.9rem,8vw,3.2rem)/1.1 var(--f-script);color:var(--ink)}
+.ny-greet b{font:800 clamp(1.1rem,4.6vw,1.9rem)/1 var(--f-label);letter-spacing:.12em;color:var(--navy)}
+#nyLayer{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.ny-fly{position:absolute;top:11vh;left:0;width:min(440px,76vw);transform:translateX(-115%);animation:nyfly 7.5s linear forwards}
+.ny-fly img{display:block;width:100%;height:auto;animation:nybob .7s ease-in-out infinite alternate}
+@keyframes nyfly{to{transform:translateX(calc(100vw + 15%))}}
+@keyframes nybob{from{transform:translateY(-7px) rotate(-1.5deg)}to{transform:translateY(7px) rotate(1.5deg)}}
+.ny-peek{position:absolute;right:0;bottom:92px;width:min(280px,60vw);transform:translateX(105%);animation:nypeek 5.5s ease-in-out forwards}
+.ny-peek img{display:block;width:100%;height:auto}
+.ny-peek .ny-mit{position:absolute;left:49.9%;top:7.5%;width:14.2%;transform-origin:50% 96%;animation:nywave .55s ease-in-out infinite alternate}
+@keyframes nypeek{0%{transform:translateX(105%)}20%,78%{transform:translateX(22%)}100%{transform:translateX(105%)}}
+@keyframes nywave{from{transform:rotate(-18deg)}to{transform:rotate(30deg)}}
+.ny-f{position:absolute;top:-14px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(120,160,200,.55);animation:nyfall linear forwards}
+@keyframes nyfall{to{transform:translate(var(--dx),calc(100vh + 30px))}}
+#nyLayer.fade .ny-f{opacity:0;transition:opacity 1.5s}
 </style>
 </head>
 <body>
@@ -810,7 +826,7 @@ function home() {
   return `<section class="home-hero">
     <div class="home-bg" style="background-image:${cssUrl(HOME_BG)}"></div>
     <div class="wrap">
-      <div class="script">${t('offers')}</div>
+      ${NY.greet()}<div class="script">${t('offers')}</div>
       <div class="pill">${t('tap')} ${POINTER}</div>
       ${destCards(local)}
       ${intl.length ? intlSection(intl) : ''}
@@ -997,6 +1013,7 @@ function render(keep) {
   $('#foot').innerHTML = isBook ? '' : `© ${new Date().getFullYear()} ${esc(S('company_name'))} · ${esc(S('phone_display'))}<br>${esc(S('footer_note'))}${sheetId() ? `<br><span class="live${LIVE === 'on' ? ' on' : ''}"><i></i>${LIVE === 'on' ? t('live_on') : ''}</span>` : ''}`;
   if (keep) scrollTo(0, y); else scrollTo(0, 0);
   startBg();
+  if (!keep) NY.route(h);
 }
 function startBg() {
   const bg = document.getElementById('bgLayer'); if (!bg) return;
@@ -1081,6 +1098,23 @@ $('#langBtn').addEventListener('click', () => {
   $('#skip').addEventListener('click', close);
   sp.addEventListener('click', e => { if (e.target === sp) close(); });
   setTimeout(close, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1500 : 8700);
+})();
+
+/* ---------- new year ---------- */
+const NY = (() => {
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const flag = () => { try { return yes(S('newyear')); } catch (e) { return false; } };
+  const on = () => flag() && !calm();
+  let peekT = null, snowT = null, tk = 0;
+  const layer = () => { let el = document.getElementById('nyLayer'); if (!el) { el = document.createElement('div'); el.id = 'nyLayer'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); } el.classList.remove('fade'); return el; };
+  const afterSplash = cb => { const my = tk; const w = () => { if (my !== tk) return; if (document.getElementById('splash')) return setTimeout(w, 300); setTimeout(() => { if (my === tk) cb(); }, 500); }; w(); };
+  const sleigh = () => { const el = document.createElement('div'); el.className = 'ny-fly'; el.innerHTML = '<img src="images/ny-santa-full.png" alt="">'; el.addEventListener('animationend', e => { if (e.target === el) el.remove(); }); layer().appendChild(el); };
+  const peek = () => { if (document.hidden || document.querySelector('.ny-peek')) return; const el = document.createElement('div'); el.className = 'ny-peek'; el.innerHTML = '<img src="images/ny-santa-peek.png" alt=""><img class="ny-mit" src="images/ny-santa-mitten.png" alt="">'; el.addEventListener('animationend', e => { if (e.target === el) el.remove(); }); layer().appendChild(el); };
+  const snow = () => { const l = layer(); for (let i = 0; i < 60; i++) { const f = document.createElement('i'); f.className = 'ny-f'; const s = 3 + Math.random() * 5; f.style.cssText = `left:${Math.random() * 100}%;width:${s}px;height:${s}px;opacity:${.55 + Math.random() * .4};animation-duration:${4 + Math.random() * 4}s;animation-delay:${Math.random() * 3}s;--dx:${Math.round(Math.random() * 80 - 40)}px`; l.appendChild(f); } snowT = setTimeout(() => { l.classList.add('fade'); setTimeout(() => l.querySelectorAll('.ny-f').forEach(x => x.remove()), 1600); }, 8500); };
+  const stop = () => { tk++; clearInterval(peekT); clearTimeout(snowT); const l = document.getElementById('nyLayer'); if (l) l.remove(); };
+  const route = h => { stop(); if (!on() || h === 'book') return; afterSplash(() => { if (h.startsWith('d-')) { snow(); sleigh(); peekT = setInterval(peek, 30000); } else sleigh(); }); };
+  const greet = () => flag() ? '<div class="ny-greet"><span>Happy New Year</span><b>2027</b></div>' : '';
+  return { route, greet };
 })();
 
 /* ---------- boot ---------- */
